@@ -9,6 +9,16 @@ npm install
 npm run dev
 ```
 
+The development command watches and runs the TypeScript source. For a production-style run, compile first and start the generated CommonJS output:
+
+```sh
+npm run typecheck
+npm run build
+npm start
+```
+
+The build is written to `dist/`, which is generated output and should not be committed.
+
 The API uses the `PORT` and `MONGO_URL` values configured in the server environment.
 
 ## Interactive API documentation
