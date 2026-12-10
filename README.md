@@ -42,6 +42,7 @@ The project was built to learn authentication and authorization and how to manag
 | --- | --- |
 | Frontend | React 19, React Router, Axios, Context API, Vite |
 | Backend | Node.js, Express 5 |
+| Language | TypeScript for application source; JavaScript for tool configuration |
 | Database | MongoDB, Mongoose |
 | Authentication | JSON Web Tokens, bcrypt/bcryptjs, HttpOnly cookies |
 | API Documentation | Swagger UI, OpenAPI 3.0.3 |
@@ -162,15 +163,26 @@ Open `http://localhost:5173`. The backend listens on `http://localhost:5000` by 
 
 ### Test
 
-Tests are not configured in this repository. The server `npm test` script is currently a placeholder, and the client has no test script.
+Tests are not configured in this repository. The server `npm test` script is currently a placeholder, and the client has no test script. TypeScript checks are included in both build pipelines.
 
-You can run the available client lint and build checks:
+Run the client checks:
 
 ```bash
 cd client
 npm run lint
+npm run typecheck
 npm run build
 ```
+
+Check and compile the server:
+
+```bash
+cd server
+npm run typecheck
+npm run build
+```
+
+The server development script runs TypeScript directly with `tsx watch`; the production `npm start` script runs the compiled CommonJS output from `server/dist`.
 
 ## Usage
 
