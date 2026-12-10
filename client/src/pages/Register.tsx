@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import useAuth from "../hooks/useAuth";
 import Button from "../components/common/Button";
 import ErrorMessage from "../components/common/ErrorMessage";
+import { getErrorMessage } from "../utils/errorMessage";
+import type { RegisterData } from "../types";
 
 const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<RegisterData & { confirmPassword: string }>({
     name: "",
     email: "",
     password: "",
@@ -19,7 +21,7 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
     setFormData((previous) => ({
@@ -28,7 +30,7 @@ const Register = () => {
     }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
@@ -47,10 +49,12 @@ const Register = () => {
       });
 
       navigate("/login");
-    } catch (error) {
+    } catch (error: unknown) {
       setError(
-        error.response?.data?.message ||
+        getErrorMessage(
+          error,
           "Unable to create your account. Please try again."
+        )
       );
     } finally {
       setLoading(false);

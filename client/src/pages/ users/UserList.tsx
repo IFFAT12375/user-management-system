@@ -9,26 +9,30 @@ import Modal from "../../components/common/Modal";
 import UserDetailsModal from "../../components/users/UserDetailsModal";
 import UserFormModal from "../../components/users/UserFormModal";
 import { isAdmin } from "../../utils/authorization";
+import { getErrorMessage } from "../../utils/errorMessage";
+import type { UserFormData, UserRecord } from "../../types";
 
 const PAGE_SIZE = 5;
 
-const toSafeUser = (user) => ({
-  _id: user._id || user.id,
+const toSafeUser = (user: UserRecord): UserRecord => ({
+  _id: user._id,
   name: user.name || "",
   email: user.email || "",
-  role: user.role || "",
+  role: user.role,
 });
 
 const UserList = () => {
   const { user: currentUser } = useAuth();
-  const { refreshKey } = useOutletContext();
-  const [users, setUsers] = useState([]);
+  const { refreshKey } = useOutletContext<{ refreshKey: number }>();
+  const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [activeModal, setActiveModal] = useState(null);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [activeModal, setActiveModal] = useState<
+    "form" | "details" | null
+  >(null);
+  const [selectedUser, setSelectedUser] = useState<UserRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<UserRecord | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -50,10 +54,8 @@ const UserList = () => {
       setUsers(Array.isArray(result) ? result.map(toSafeUser) : []);
       setCurrentPage(1);
       setError("");
-    } catch (fetchError) {
-      setError(
-        fetchError.response?.data?.message || "Failed to fetch users."
-      );
+    } catch (fetchError: unknown) {
+      setError(getErrorMessage(fetchError, "Failed to fetch users."));
     } finally {
       setLoading(false);
     }
@@ -70,11 +72,9 @@ const UserList = () => {
           setCurrentPage(1);
           setError("");
         }
-      } catch (fetchError) {
+      } catch (fetchError: unknown) {
         if (isCurrentRequest) {
-          setError(
-            fetchError.response?.data?.message || "Failed to fetch users."
-          );
+          setError(getErrorMessage(fetchError, "Failed to fetch users."));
         }
       } finally {
         if (isCurrentRequest) setLoading(false);
@@ -88,7 +88,7 @@ const UserList = () => {
     };
   }, [refreshKey]);
 
-  const openForm = (user = null) => {
+  const openForm = (user: UserRecord | null = null) => {
     if (!canManageUsers) return;
 
     setSelectedUser(user);
@@ -101,7 +101,7 @@ const UserList = () => {
     setSelectedUser(null);
   }, []);
 
-  const handleSave = async (userData) => {
+  const handleSave = async (userData: UserFormData) => {
     if (!canManageUsers) {
       throw new Error("Only Admin users can create or edit users.");
     }
@@ -110,6 +110,10 @@ const UserList = () => {
       await userService.update(selectedUser._id, userData);
       setSuccess("User updated successfully.");
     } else {
+      if (!userData.password) {
+        throw new Error("An initial password is required to create a user.");
+      }
+
       await userService.create({
         name: userData.name,
         email: userData.email,
@@ -145,10 +149,9 @@ const UserList = () => {
       setCurrentPage((page) => Math.min(page, remainingPages));
       setSuccess("User deleted successfully.");
       setDeleteTarget(null);
-    } catch (deleteRequestError) {
+    } catch (deleteRequestError: unknown) {
       setDeleteError(
-        deleteRequestError.response?.data?.message ||
-          "Unable to delete the user."
+        getErrorMessage(deleteRequestError, "Unable to delete the user.")
       );
     } finally {
       setDeleteLoading(false);

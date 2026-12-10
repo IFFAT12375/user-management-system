@@ -1,17 +1,19 @@
 
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import useAuth from "../hooks/useAuth";
 import Button from "../components/common/Button";
 import ErrorMessage from "../components/common/ErrorMessage";
+import { getErrorMessage } from "../utils/errorMessage";
+import type { LoginCredentials } from "../types";
 
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LoginCredentials>({
     email: "",
     password: "",
   });
@@ -19,7 +21,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
     setFormData((previous) => ({
@@ -28,7 +30,7 @@ const Login = () => {
     }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setError("");
@@ -37,11 +39,8 @@ const Login = () => {
     try {
       await login(formData);
       navigate("/users");
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Unable to log in. Please try again."
-      );
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, "Unable to log in. Please try again."));
     } finally {
       setLoading(false);
     }

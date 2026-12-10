@@ -9,17 +9,17 @@ const api = axios.create({
 });
 
 // In-memory access token. It disappears on page reload.
-let accessToken = null;
+let accessToken: string | null = null;
 
-export const setAccessToken = (token) => {
-    accessToken = token;
+export const setAccessToken = (token: string | null) => {
+  accessToken = token;
 };
 
 api.interceptors.request.use((config) => {
-    if(accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-    }
-    return config;
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  return config;
 });
 
 export default api;

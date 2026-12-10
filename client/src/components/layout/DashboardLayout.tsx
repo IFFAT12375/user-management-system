@@ -7,12 +7,15 @@ import UserFormModal from "../users/UserFormModal";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import { isAdmin } from "../../utils/authorization";
+import type { UserFormData } from "../../types";
 
 const DashboardLayout = () => {
   const { user, logout, updateCurrentUser } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeModal, setActiveModal] = useState(null);
+  const [activeModal, setActiveModal] = useState<
+    "profile" | "edit-profile" | null
+  >(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [profileSuccess, setProfileSuccess] = useState("");
   const canManageUsers = isAdmin(user);
@@ -38,7 +41,7 @@ const DashboardLayout = () => {
     }
   };
 
-  const handleProfileSave = async (userData) => {
+  const handleProfileSave = async (userData: UserFormData) => {
     if (!canManageUsers) {
       throw new Error("Only Admin users can edit user accounts.");
     }
@@ -53,7 +56,7 @@ const DashboardLayout = () => {
       id: result?.id || result?._id || userId,
       name: result?.name || userData.name,
       email: result?.email || userData.email,
-      role: result?.role || user.role,
+      role: result?.role || user?.role || "User",
     };
 
     updateCurrentUser(safeUser);

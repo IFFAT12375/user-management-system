@@ -1,11 +1,19 @@
 import { NavLink } from "react-router-dom";
+import type { User } from "../../types";
+
+interface SidebarProps {
+  user: User | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onViewProfile: () => void;
+}
 
 const Sidebar = ({
   user,
   isOpen,
   onClose,
   onViewProfile,
-}) => {
+}: SidebarProps) => {
   return (
     <>
       <aside

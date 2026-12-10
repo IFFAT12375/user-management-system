@@ -1,3 +1,14 @@
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+type ButtonVariant = "primary" | "secondary" | "danger";
+
+interface ButtonProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+  children: ReactNode;
+  loading?: boolean;
+  variant?: ButtonVariant;
+}
+
 const Button = ({
   children,
   type = "button",
@@ -5,7 +16,7 @@ const Button = ({
   disabled = false,
   onClick,
   variant = "primary",
-}) => {
+}: ButtonProps) => {
   return (
     <button
       type={type}

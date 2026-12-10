@@ -1,5 +1,8 @@
+interface ErrorMessageProps {
+  message?: string | null;
+}
 
-const ErrorMessage = ({ message }) => {
+const ErrorMessage = ({ message }: ErrorMessageProps) => {
   if (!message) return null;
 
   return (

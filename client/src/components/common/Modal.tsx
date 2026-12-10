@@ -1,5 +1,19 @@
 
-import { useEffect, useId, useRef } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  size?: "sm" | "md" | "lg";
+}
 
 const Modal = ({
   isOpen,
@@ -7,9 +21,9 @@ const Modal = ({
   title,
   children,
   size = "md",
-}) => {
+}: ModalProps) => {
   const titleId = useId();
-  const dialogRef = useRef(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -17,18 +31,18 @@ const Modal = ({
     const previousOverflow = document.body.style.overflow;
     const previouslyFocusedElement = document.activeElement;
 
-    const handleKeyDown = (event) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
         return;
       }
 
       if (event.key === "Tab" && dialogRef.current) {
-        const focusableElements = dialogRef.current.querySelectorAll(
+        const focusableElements = dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
+        const firstElement = focusableElements.item(0);
+        const lastElement = focusableElements.item(focusableElements.length - 1);
 
         if (!firstElement || !lastElement) {
           event.preventDefault();
@@ -50,12 +64,16 @@ const Modal = ({
 
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
-    dialogRef.current?.querySelector(".modal-close")?.focus();
+    dialogRef.current
+      ?.querySelector<HTMLElement>(".modal-close")
+      ?.focus();
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previouslyFocusedElement?.focus?.();
+      if (previouslyFocusedElement instanceof HTMLElement) {
+        previouslyFocusedElement.focus();
+      }
     };
   }, [isOpen, onClose]);
 
@@ -64,7 +82,7 @@ const Modal = ({
   return (
     <div
       className="modal-overlay"
-      onMouseDown={(event) => {
+      onMouseDown={(event: MouseEvent<HTMLDivElement>) => {
         if (event.target === event.currentTarget) {
           onClose();
         }
@@ -75,7 +93,7 @@ const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        tabIndex="-1"
+        tabIndex={-1}
         ref={dialogRef}
       >
         <header className="modal-header">

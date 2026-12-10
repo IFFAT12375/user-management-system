@@ -1,9 +1,23 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import Button from "../common/Button";
 import ErrorMessage from "../common/ErrorMessage";
 import Modal from "../common/Modal";
+import { getErrorMessage } from "../../utils/errorMessage";
+import type { User, UserFormData } from "../../types";
 
-const UserFormModal = ({ isOpen, onClose, user, onSave }) => {
+interface UserFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user: User | null;
+  onSave: (userData: UserFormData) => Promise<void>;
+}
+
+const UserFormModal = ({
+  isOpen,
+  onClose,
+  user,
+  onSave,
+}: UserFormModalProps) => {
   const isEditing = Boolean(user);
   const [formData, setFormData] = useState(() => ({
     name: user?.name || "",
@@ -13,17 +27,17 @@ const UserFormModal = ({ isOpen, onClose, user, onSave }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     setLoading(true);
 
-    const userData = {
+    const userData: UserFormData = {
       name: formData.name.trim(),
       email: formData.email.trim(),
     };
@@ -34,11 +48,12 @@ const UserFormModal = ({ isOpen, onClose, user, onSave }) => {
 
     try {
       await onSave(userData);
-    } catch (saveError) {
+    } catch (saveError: unknown) {
       setError(
-        saveError.response?.data?.message ||
-          saveError.message ||
+        getErrorMessage(
+          saveError,
           `Unable to ${isEditing ? "update" : "create"} the user.`
+        )
       );
     } finally {
       setLoading(false);
@@ -101,7 +116,7 @@ const UserFormModal = ({ isOpen, onClose, user, onSave }) => {
 
         {isEditing && (
           <p className="user-form-role">
-            Role: <strong>{user.role || "User"}</strong> (not editable here)
+            Role: <strong>{user?.role || "User"}</strong> (not editable here)
           </p>
         )}
 

@@ -1,4 +1,18 @@
-const Navbar = ({ user, onMenuClick, onOpenProfile, onLogout }) => {
+import type { User } from "../../types";
+
+interface NavbarProps {
+  user: User | null;
+  onMenuClick: () => void;
+  onOpenProfile: () => void;
+  onLogout: () => void;
+}
+
+const Navbar = ({
+  user,
+  onMenuClick,
+  onOpenProfile,
+  onLogout,
+}: NavbarProps) => {
   return (
     <header className="app-navbar">
       <button
