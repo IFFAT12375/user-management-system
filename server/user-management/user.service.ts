@@ -1,20 +1,25 @@
-const User = require("./user.model");
-const { hashPassword } = require("../utils/password");
+import { StatusCodes } from "http-status-codes";
+import User, { type UserRecord } from "./user.model";
+import { hashPassword } from "../utils/password";
+import {
+  AppError,
+  type PublicUser,
+  type RegisterInput,
+  type UpdateUserInput,
+} from "../types";
 
-const toPublicUser = (user) => ({
+const toPublicUser = (user: UserRecord): PublicUser => ({
   _id: user._id.toString(),
   name: user.name,
   email: user.email,
   role: user.role,
 });
 
-const createUser = async ({ name, email, password }) => {
+const createUser = async ({ name, email, password }: RegisterInput) => {
   const existingUser = await User.findOne({ email });
 
   if (existingUser) {
-    const error = new Error("User with this email already exists");
-    error.statusCode = 409;
-    throw error;
+    throw new AppError("User with this email already exists", StatusCodes.CONFLICT);
   }
 
   const hashedPassword = await hashPassword(password);
@@ -28,25 +33,23 @@ const createUser = async ({ name, email, password }) => {
   return toPublicUser(user);
 };
 
-const getUsers = async () => {
+const getUsers = async (): Promise<PublicUser[]> => {
   const users = await User.find().select("-password");
   return users.map(toPublicUser);
 };
 
-const getUserById = async (id) => {
+const getUserById = async (id: string) => {
   const user = await User.findById(id).select("-password");
 
   if (!user) {
-    const error = new Error("User not found");
-    error.statusCode = 404;
-    throw error;
+    throw new AppError("User not found", StatusCodes.NOT_FOUND);
   }
 
   return toPublicUser(user);
 };
 
-const updateUser = async (id, data) => {
-  const updates = {};
+const updateUser = async (id: string, data: UpdateUserInput) => {
+  const updates: UpdateUserInput = {};
   if (data.name !== undefined) updates.name = data.name;
   if (data.email !== undefined) updates.email = data.email;
 
@@ -60,27 +63,23 @@ const updateUser = async (id, data) => {
   ).select("-password");
 
   if (!user) {
-    const error = new Error("User not found");
-    error.statusCode = 404;
-    throw error;
+    throw new AppError("User not found", StatusCodes.NOT_FOUND);
   }
 
   return toPublicUser(user);
 };
 
-const deleteUser = async (id) => {
+const deleteUser = async (id: string) => {
   const user = await User.findByIdAndDelete(id);
 
   if (!user) {
-    const error = new Error("User not found");
-    error.statusCode = 404;
-    throw error;
+    throw new AppError("User not found", StatusCodes.NOT_FOUND);
   }
 
   return toPublicUser(user);
 };
 
-module.exports = {
+export {
   createUser,
   getUsers,
   getUserById,

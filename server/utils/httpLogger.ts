@@ -1,6 +1,7 @@
-const logger = require("./logger");
+import type { Request, Response, NextFunction } from "express";
+import logger from "./logger";
 
-const httpLogger = (req, res, next) => {
+const httpLogger = (req: Request, res: Response, next: NextFunction) => {
   const start = Date.now();
 
   res.on("finish", () => {
@@ -14,4 +15,4 @@ const httpLogger = (req, res, next) => {
   next();
 };
 
-module.exports = httpLogger;
+export default httpLogger;

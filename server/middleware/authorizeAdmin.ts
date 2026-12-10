@@ -1,10 +1,9 @@
-const { StatusCodes } = require("http-status-codes");
+import { StatusCodes } from "http-status-codes";
+import type { Request, Response, NextFunction } from "express";
 
-const {
-  sendError,
-} = require("../utils/apiResponse");
+import { sendError } from "../utils/apiResponse";
 
-const authorizeAdmin = (req, res, next) => {
+const authorizeAdmin = (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) {
     return sendError(
       res,
@@ -24,4 +23,4 @@ const authorizeAdmin = (req, res, next) => {
   next();
 };
 
-module.exports = authorizeAdmin;
+export default authorizeAdmin;

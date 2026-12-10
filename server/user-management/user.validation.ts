@@ -1,4 +1,4 @@
-const { body, param } = require("express-validator");
+import { body, param } from "express-validator";
 
 const userValidation = {
   createUser: [
@@ -80,4 +80,4 @@ const userValidation = {
   deleteUser: [param("id").isMongoId().withMessage("Invalid user ID")],
 };
 
-module.exports = userValidation;
+export default userValidation;

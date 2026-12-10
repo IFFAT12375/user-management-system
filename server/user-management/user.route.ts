@@ -1,18 +1,18 @@
-const express = require("express");
+import express from "express";
 
-const {
+import {
   createUser,
   getUsers,
   getUserById,
   updateUser,
   deleteUser,
-} = require("./user.controller");
+} from "./user.controller";
 
-const userValidation = require("./user.validation");
-const validate = require("../middleware/validate");
+import userValidation from "./user.validation";
+import validate from "../middleware/validate";
 
-const authenticate = require("../middleware/authenticate");
-const authorizeAdmin = require("../middleware/authorizeAdmin");
+import authenticate from "../middleware/authenticate";
+import authorizeAdmin from "../middleware/authorizeAdmin";
 
 const router = express.Router();
 
@@ -49,4 +49,4 @@ router.delete(
   deleteUser,
 );
 
-module.exports = router;
+export default router;

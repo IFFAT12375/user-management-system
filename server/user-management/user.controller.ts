@@ -1,15 +1,16 @@
-const { StatusCodes } = require("http-status-codes");
+import { StatusCodes } from "http-status-codes";
+import type { RequestHandler } from "express";
+import * as userService from "./user.service";
+import { sendSuccess, sendError } from "../utils/apiResponse";
+import logger from "../utils/logger";
+import {
+  errorDetails,
+  type RegisterInput,
+  type UpdateUserInput,
+} from "../types";
 
-const userService = require("./user.service");
-
-const {
-  sendSuccess,
-  sendError,
-} = require("../utils/apiResponse");
-
-const logger = require("../utils/logger");
-
-const createUser = async (req, res) => {
+const createUser: RequestHandler<Record<string, string>, unknown, RegisterInput> =
+  async (req, res) => {
   try {
     const user = await userService.createUser(req.body);
 
@@ -24,15 +25,12 @@ const createUser = async (req, res) => {
   } catch (error) {
     logger.error("Failed to create user", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.BAD_REQUEST,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.BAD_REQUEST);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const getUsers = async (req, res) => {
+const getUsers: RequestHandler = async (req, res) => {
   try {
     const users = await userService.getUsers();
 
@@ -45,15 +43,15 @@ const getUsers = async (req, res) => {
   } catch (error) {
     logger.error("Failed to fetch users", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR,
-      error.message
+    const details = errorDetails(
+      error,
+      StatusCodes.INTERNAL_SERVER_ERROR
     );
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const getUserById = async (req, res) => {
+const getUserById: RequestHandler<{ id: string }> = async (req, res) => {
   try {
     const user = await userService.getUserById(req.params.id);
 
@@ -66,15 +64,13 @@ const getUserById = async (req, res) => {
   } catch (error) {
     logger.error("Failed to fetch user", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.NOT_FOUND,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.NOT_FOUND);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const updateUser = async (req, res) => {
+const updateUser: RequestHandler<{ id: string }, unknown, UpdateUserInput> =
+  async (req, res) => {
   try {
     const user = await userService.updateUser(
       req.params.id,
@@ -92,15 +88,12 @@ const updateUser = async (req, res) => {
   } catch (error) {
     logger.error("Failed to update user", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.BAD_REQUEST,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.BAD_REQUEST);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const deleteUser = async (req, res) => {
+const deleteUser: RequestHandler<{ id: string }> = async (req, res) => {
   try {
     const user = await userService.deleteUser(req.params.id);
 
@@ -115,15 +108,12 @@ const deleteUser = async (req, res) => {
   } catch (error) {
     logger.error("Failed to delete user", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.NOT_FOUND,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.NOT_FOUND);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-module.exports = {
+export {
   createUser,
   getUsers,
   getUserById,

@@ -1,22 +1,23 @@
-const { StatusCodes } = require("http-status-codes");
-
-const authService = require("./auth.service");
-
-const {
-  sendSuccess,
-  sendError,
-} = require("../utils/apiResponse");
-
-const logger = require("../utils/logger");
+import { StatusCodes } from "http-status-codes";
+import type { RequestHandler } from "express";
+import * as authService from "./auth.service";
+import { sendSuccess, sendError } from "../utils/apiResponse";
+import logger from "../utils/logger";
+import {
+  errorDetails,
+  type LoginInput,
+  type RegisterInput,
+} from "../types";
 
 const refreshCookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
+  sameSite: "strict" as const,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
-const register = async (req, res) => {
+const register: RequestHandler<Record<string, string>, unknown, RegisterInput> =
+  async (req, res) => {
   try {
     const result = await authService.register(req.body);
 
@@ -40,15 +41,13 @@ const register = async (req, res) => {
   } catch (error) {
     logger.error("Registration failed", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.BAD_REQUEST,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.BAD_REQUEST);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const login = async (req, res) => {
+const login: RequestHandler<Record<string, string>, unknown, LoginInput> =
+  async (req, res) => {
   try {
     const result = await authService.login(req.body);
 
@@ -72,15 +71,12 @@ const login = async (req, res) => {
   } catch (error) {
     logger.error("Login failed", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.UNAUTHORIZED,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.UNAUTHORIZED);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const refresh = async (req, res) => {
+const refresh: RequestHandler = async (req, res) => {
   try {
     const refreshToken = req.cookies.refreshToken;
 
@@ -96,15 +92,12 @@ const refresh = async (req, res) => {
   } catch (error) {
     logger.error("Token refresh failed", error);
 
-    return sendError(
-      res,
-      error.statusCode || StatusCodes.UNAUTHORIZED,
-      error.message
-    );
+    const details = errorDetails(error, StatusCodes.UNAUTHORIZED);
+    return sendError(res, details.statusCode, details.message);
   }
 };
 
-const logout = async (req, res) => {
+const logout: RequestHandler = async (req, res) => {
   try {
     res.clearCookie("refreshToken", {
       httpOnly: true,
@@ -128,8 +121,16 @@ const logout = async (req, res) => {
   }
 };
 
-const getMe = async (req, res) => {
+const getMe: RequestHandler = async (req, res) => {
   try {
+    if (!req.user) {
+      return sendError(
+        res,
+        StatusCodes.UNAUTHORIZED,
+        "Authentication required"
+      );
+    }
+
     const user = await authService.getCurrentUser(
       req.user.userId
     );
@@ -141,15 +142,16 @@ const getMe = async (req, res) => {
       { user }
     );
   } catch (error) {
+    const details = errorDetails(error, StatusCodes.INTERNAL_SERVER_ERROR);
     return sendError(
       res,
-      error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR,
-      error.message
+      details.statusCode,
+      details.message
     );
   }
 };
 
-module.exports = {
+export {
   register,
   login,
   refresh,

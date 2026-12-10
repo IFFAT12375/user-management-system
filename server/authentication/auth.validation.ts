@@ -1,4 +1,4 @@
-const { body } = require("express-validator");
+import { body } from "express-validator";
 
 const authValidation = {
   register: [
@@ -37,4 +37,4 @@ const authValidation = {
   ],
 };
 
-module.exports = authValidation;
+export default authValidation;

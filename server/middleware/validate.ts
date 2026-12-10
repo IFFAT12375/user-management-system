@@ -1,10 +1,14 @@
-const { validationResult } = require("express-validator");
+import {
+  validationResult,
+  type ValidationChain,
+} from "express-validator";
+import type { RequestHandler } from "express";
 
-const validate = (validations) => {
+const validate = (validations: ValidationChain[]): RequestHandler[] => {
   return [
     ...validations,
 
-    (req, res, next) => {
+    ((req, res, next) => {
       const errors = validationResult(req);
 
       if (!errors.isEmpty()) {
@@ -16,8 +20,8 @@ const validate = (validations) => {
       }
 
       next();
-    },
+    }) as RequestHandler,
   ];
 };
 
-module.exports = validate;
+export default validate;

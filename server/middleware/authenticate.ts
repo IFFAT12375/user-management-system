@@ -1,14 +1,11 @@
-const { StatusCodes } = require("http-status-codes");
+import { StatusCodes } from "http-status-codes";
+import type { Request, Response, NextFunction } from "express";
 
-const {
-  verifyAccessToken,
-} = require("../utils/jwt");
+import { verifyAccessToken } from "../utils/jwt";
 
-const {
-  sendError,
-} = require("../utils/apiResponse");
+import { sendError } from "../utils/apiResponse";
 
-const authenticate = (req, res, next) => {
+const authenticate = (req: Request, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -44,4 +41,4 @@ const authenticate = (req, res, next) => {
   }
 };
 
-module.exports = authenticate;
+export default authenticate;

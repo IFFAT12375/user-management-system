@@ -451,4 +451,4 @@ const openapiSpec = {
   },
 };
 
-module.exports = openapiSpec;
+export default openapiSpec;
